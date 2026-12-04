@@ -1,0 +1,591 @@
+{
+  "version": 1,
+  "updated_at": "2026-11-12",
+  "read": [
+    {
+      "key": "2026-08-19#1",
+      "date": "2026-08-19",
+      "pos": 1,
+      "title": "GTac: A Biomimetic Tactile Sensor with Skin-like Heterogeneous Force Feedback for Robots",
+      "arxiv_id": "2201.12005",
+      "read_at": "2026-10-10",
+      "note": "按顺序阅读：0819 第1篇及之前视为已读"
+    },
+    {
+      "key": "2026-08-06#91",
+      "date": "2026-08-06",
+      "pos": 91,
+      "title": "Learning to Sense Force in Magnetic Tactile Sensors via Self-Supervised Pretraining",
+      "arxiv_id": "",
+      "read_at": "2026-10-10",
+      "note": "按顺序阅读：0819 第1篇及之前视为已读"
+    },
+    {
+      "key": "2026-08-06#92",
+      "date": "2026-08-06",
+      "pos": 92,
+      "title": "Tactile Sensing with Elastic Waves: A New Paradigm for Dexterous Manipulation",
+      "arxiv_id": "",
+      "read_at": "2026-10-10",
+      "note": "按顺序阅读：0819 第1篇及之前视为已读"
+    },
+    {
+      "key": "2026-08-06#93",
+      "date": "2026-08-06",
+      "pos": 93,
+      "title": "磁触觉传感器阵列的仿生布局优化方法",
+      "arxiv_id": "",
+      "read_at": "2026-10-10",
+      "note": "按顺序阅读：0819 第1篇及之前视为已读"
+    },
+    {
+      "key": "2026-08-07#91",
+      "date": "2026-08-07",
+      "pos": 91,
+      "title": "ViTacFormer: Learning Cross-Modal Representation for Visuo-Tactile Dexterous Manipulation",
+      "arxiv_id": "2506.15953",
+      "read_at": "2026-10-10",
+      "note": "按顺序阅读：0819 第1篇及之前视为已读"
+    },
+    {
+      "key": "2026-08-07#92",
+      "date": "2026-08-07",
+      "pos": 92,
+      "title": "The Role of Touch: Towards Optimal Tactile Sensing Distribution in Anthropomorphic Hands for Dexterous In-Hand Manipulation",
+      "arxiv_id": "2509.14984",
+      "read_at": "2026-10-10",
+      "note": "按顺序阅读：0819 第1篇及之前视为已读"
+    },
+    {
+      "key": "2026-08-07#93",
+      "date": "2026-08-07",
+      "pos": 93,
+      "title": "SpikeATac: A Multimodal Tactile Finger with Taxelized Dynamic Sensing for Dexterous Manipulation",
+      "arxiv_id": "2510.27048",
+      "read_at": "2026-10-10",
+      "note": "按顺序阅读：0819 第1篇及之前视为已读"
+    },
+    {
+      "key": "2026-08-10#91",
+      "date": "2026-08-10",
+      "pos": 91,
+      "title": "DIH-Tele: Dexterous In-Hand Teleoperation Framework for Learning Multiobjects Manipulation With Tactile Sensing",
+      "arxiv_id": "",
+      "read_at": "2026-10-10",
+      "note": "按顺序阅读：0819 第1篇及之前视为已读"
+    },
+    {
+      "key": "2026-08-10#92",
+      "date": "2026-08-10",
+      "pos": 92,
+      "title": "ViTacFormer: Learning Cross-Modal Representation for Visuo-Tactile Dexterous Manipulation",
+      "arxiv_id": "2506.15953",
+      "read_at": "2026-10-10",
+      "note": "按顺序阅读：0819 第1篇及之前视为已读"
+    },
+    {
+      "key": "2026-08-10#93",
+      "date": "2026-08-10",
+      "pos": 93,
+      "title": "Super-resolution tactile sensor arrays with sparse units enabled by deep learning",
+      "arxiv_id": "",
+      "read_at": "2026-10-10",
+      "note": "按顺序阅读：0819 第1篇及之前视为已读"
+    },
+    {
+      "key": "2026-08-11#91",
+      "date": "2026-08-11",
+      "pos": 91,
+      "title": "Skin-Inspired Magnetoresistive Tactile Sensor for Force Characterization in Distributed Areas",
+      "arxiv_id": "",
+      "read_at": "2026-10-10",
+      "note": "按顺序阅读：0819 第1篇及之前视为已读"
+    },
+    {
+      "key": "2026-08-11#92",
+      "date": "2026-08-11",
+      "pos": 92,
+      "title": "Optical Fiber-Based Force Myography (FMG) Sensor for Hand Gesture and Grasping Force Estimation",
+      "arxiv_id": "",
+      "read_at": "2026-10-10",
+      "note": "按顺序阅读：0819 第1篇及之前视为已读"
+    },
+    {
+      "key": "2026-08-11#93",
+      "date": "2026-08-11",
+      "pos": 93,
+      "title": "TacFR-Gripper: A Reconfigurable Fin-Ray-Based Gripper with Tactile Skin for In-Hand Manipulation",
+      "arxiv_id": "",
+      "read_at": "2026-10-10",
+      "note": "按顺序阅读：0819 第1篇及之前视为已读"
+    },
+    {
+      "key": "2026-08-12#1",
+      "date": "2026-08-12",
+      "pos": 1,
+      "title": "AetheRock: An Arm-Worn Robot Teaching System for Force-Guided Vision-Tactile Learning",
+      "arxiv_id": "2606.09777",
+      "read_at": "2026-10-10",
+      "note": "按顺序阅读：0819 第1篇及之前视为已读"
+    },
+    {
+      "key": "2026-08-12#2",
+      "date": "2026-08-12",
+      "pos": 2,
+      "title": "TactX: Learning Shared Tactile Representations Across Diverse Sensors",
+      "arxiv_id": "2606.31236",
+      "read_at": "2026-10-10",
+      "note": "按顺序阅读：0819 第1篇及之前视为已读"
+    },
+    {
+      "key": "2026-08-12#3",
+      "date": "2026-08-12",
+      "pos": 3,
+      "title": "A review of adaptive intelligence in tactile sensing robotic hands for human centered dexterous control",
+      "arxiv_id": "",
+      "read_at": "2026-10-10",
+      "note": "按顺序阅读：0819 第1篇及之前视为已读"
+    },
+    {
+      "key": "2026-08-13#1",
+      "date": "2026-08-13",
+      "pos": 1,
+      "title": "Bio-Skin: A Cost-Effective Thermostatic Tactile Sensor with Multi-Modal Force and Temperature Detection",
+      "arxiv_id": "2503.07989",
+      "read_at": "2026-10-10",
+      "note": "按顺序阅读：0819 第1篇及之前视为已读"
+    },
+    {
+      "key": "2026-08-13#2",
+      "date": "2026-08-13",
+      "pos": 2,
+      "title": "Flexible Magnetic Skin Sensor Array for Torsion Perception",
+      "arxiv_id": "",
+      "read_at": "2026-10-10",
+      "note": "按顺序阅读：0819 第1篇及之前视为已读"
+    },
+    {
+      "key": "2026-08-13#3",
+      "date": "2026-08-13",
+      "pos": 3,
+      "title": "An open-source parallel gripper with an embedded soft skin fingertip sensor",
+      "arxiv_id": "",
+      "read_at": "2026-10-10",
+      "note": "按顺序阅读：0819 第1篇及之前视为已读"
+    },
+    {
+      "key": "2026-08-14#1",
+      "date": "2026-08-14",
+      "pos": 1,
+      "title": "Blind Dexterous Grasping via Real2Sim2Real Tactile Policy Learning",
+      "arxiv_id": "2606.11767",
+      "read_at": "2026-10-10",
+      "note": "按顺序阅读：0819 第1篇及之前视为已读"
+    },
+    {
+      "key": "2026-08-14#2",
+      "date": "2026-08-14",
+      "pos": 2,
+      "title": "Learning Versatile Humanoid Manipulation with Touch Dreaming",
+      "arxiv_id": "2604.13015",
+      "read_at": "2026-10-10",
+      "note": "按顺序阅读：0819 第1篇及之前视为已读"
+    },
+    {
+      "key": "2026-08-14#3",
+      "date": "2026-08-14",
+      "pos": 3,
+      "title": "Magnet-Based Soft Robotic Skin Using a 3D-Printed Multi-Lattice Structure and CNN-Based Tactile Super-Resolution",
+      "arxiv_id": "2605.28352",
+      "read_at": "2026-10-10",
+      "note": "按顺序阅读：0819 第1篇及之前视为已读"
+    },
+    {
+      "key": "2026-08-17#1",
+      "date": "2026-08-17",
+      "pos": 1,
+      "title": "TacVerse: A Multi-Sensor Dataset and Benchmark for Cross-Sensor Vision-Based Tactile Perception",
+      "arxiv_id": "2606.25877",
+      "read_at": "2026-10-10",
+      "note": "按顺序阅读：0819 第1篇及之前视为已读"
+    },
+    {
+      "key": "2026-08-17#2",
+      "date": "2026-08-17",
+      "pos": 2,
+      "title": "Tactile Recognition of Both Shapes and Materials with Automatic Feature Optimization-Enabled Meta Learning",
+      "arxiv_id": "2603.08423",
+      "read_at": "2026-10-10",
+      "note": "按顺序阅读：0819 第1篇及之前视为已读"
+    },
+    {
+      "key": "2026-08-17#3",
+      "date": "2026-08-17",
+      "pos": 3,
+      "title": "TacForeSight: Force-Guided Tactile World Model for Contact-Rich Manipulation",
+      "arxiv_id": "2606.11184",
+      "read_at": "2026-10-10",
+      "note": "按顺序阅读：0819 第1篇及之前视为已读"
+    },
+    {
+      "key": "2026-08-18#1",
+      "date": "2026-08-18",
+      "pos": 1,
+      "title": "TacO: Benchmarking Tactile Sensors for Object Manipulation",
+      "arxiv_id": "2605.21976",
+      "read_at": "2026-10-10",
+      "note": "按顺序阅读：0819 第1篇及之前视为已读"
+    },
+    {
+      "key": "2026-08-18#2",
+      "date": "2026-08-18",
+      "pos": 2,
+      "title": "SoFiE: Soft Finger Exoskeleton for Intelligent Grasping",
+      "arxiv_id": "2606.00397",
+      "read_at": "2026-10-10",
+      "note": "按顺序阅读：0819 第1篇及之前视为已读"
+    },
+    {
+      "key": "2026-08-18#3",
+      "date": "2026-08-18",
+      "pos": 3,
+      "title": "Dual-modal Tactile E-skin: Enabling Bidirectional Human-Robot Interaction via Integrated Tactile Perception and Feedback",
+      "arxiv_id": "2402.05725",
+      "read_at": "2026-10-10",
+      "note": "按顺序阅读：0819 第1篇及之前视为已读"
+    },
+    {
+      "key": "2026-08-19#2",
+      "date": "2026-08-19",
+      "pos": 2,
+      "title": "Dexterous In-Hand Manipulation of Slender Cylindrical Objects through Deep Reinforcement Learning with Tactile Sensing",
+      "arxiv_id": "2304.05141",
+      "read_at": "2026-10-12",
+      "note": "组会精读完成"
+    },
+    {
+      "key": "2026-08-19#3",
+      "date": "2026-08-19",
+      "pos": 3,
+      "title": "Toward Artificial Palpation: Representation Learning of Touch on Soft Bodies",
+      "arxiv_id": "2511.16596",
+      "read_at": "2026-10-12",
+      "note": "组会精读完成"
+    },
+    {
+      "key": "2026-08-20#1",
+      "date": "2026-08-20",
+      "pos": 1,
+      "title": "A skin-inspired, capacitive array for tactile modulus detection via a scalable rigid-island architecture",
+      "arxiv_id": "",
+      "read_at": "2026-10-13",
+      "note": "组会精读完成"
+    },
+    {
+      "key": "2026-08-20#2",
+      "date": "2026-08-20",
+      "pos": 2,
+      "title": "Tactile sensor-less fingertip contact detection and force estimation for stable grasping with an under-actuated hand",
+      "arxiv_id": "",
+      "read_at": "2026-10-13",
+      "note": "组会精读完成"
+    },
+    {
+      "key": "2026-08-20#3",
+      "date": "2026-08-20",
+      "pos": 3,
+      "title": "Design and evaluation of a Multi-Finger Skin-Stretch Tactile Interface for Hand Rehabilitation Robots",
+      "arxiv_id": "2402.12060",
+      "read_at": "2026-10-13",
+      "note": "组会精读完成"
+    },
+    {
+      "key": "2026-08-21#1",
+      "date": "2026-08-21",
+      "pos": 1,
+      "title": "EyeSight Hand: Design of a Fully-Actuated Dexterous Robot Hand with Integrated Vision-Based Tactile Sensors and Compliant Actuation",
+      "arxiv_id": "2408.06265",
+      "read_at": "2026-10-13",
+      "note": "组会精读完成"
+    },
+    {
+      "key": "2026-08-21#2",
+      "date": "2026-08-21",
+      "pos": 2,
+      "title": "FingerTac - An Interchangeable and Wearable Tactile Sensor for the Fingertips of Human and Robot Hands",
+      "arxiv_id": "2310.09201",
+      "read_at": "2026-10-14",
+      "note": "组会精读完成"
+    },
+    {
+      "key": "2026-08-21#3",
+      "date": "2026-08-21",
+      "pos": 3,
+      "title": "The Missing Touch: Spatially Distributed Tactile Feedback Brings Teleoperation Closer to Human Dexterity",
+      "arxiv_id": "2608.19372",
+      "read_at": "2026-10-14",
+      "note": "组会精读完成"
+    },
+    {
+      "key": "2026-08-24#1",
+      "date": "2026-08-24",
+      "pos": 1,
+      "title": "More with LESS -- Local Scene Representations for Tactile Imaging",
+      "arxiv_id": "2606.14344",
+      "read_at": "2026-10-14",
+      "note": "组会精读完成"
+    },
+    {
+      "key": "2026-08-24#2",
+      "date": "2026-08-24",
+      "pos": 2,
+      "title": "Multi-Touch and Bending Perception Using Electrical Impedance Tomography for Robotics",
+      "arxiv_id": "2503.13048",
+      "read_at": "2026-10-15",
+      "note": "组会精读完成"
+    },
+    {
+      "key": "2026-08-24#3",
+      "date": "2026-08-24",
+      "pos": 3,
+      "title": "Scalable Open-Source Visuotactile Sensor for 6-Axis Contact Wrench Estimation in Tensegrity Robots",
+      "arxiv_id": "2607.15633",
+      "read_at": "2026-10-15",
+      "note": "组会精读完成"
+    },
+    {
+      "key": "2026-08-25#1",
+      "date": "2026-08-25",
+      "pos": 1,
+      "title": "Closing the Reality Gap: Zero-Shot Sim-to-Real Deployment for Dexterous Force-Based Grasping and Manipulation",
+      "arxiv_id": "2607.04940",
+      "read_at": "2026-10-15",
+      "note": "组会精读完成"
+    },
+    {
+      "key": "2026-08-25#2",
+      "date": "2026-08-25",
+      "pos": 2,
+      "title": "Current as Touch: Proprioceptive Contact Feedback for Compliant Dexterous Manipulation",
+      "arxiv_id": "2607.03529",
+      "read_at": "2026-10-19",
+      "note": "组会精读完成"
+    },
+    {
+      "key": "2026-08-25#3",
+      "date": "2026-08-25",
+      "pos": 3,
+      "title": "SARL: Spatially-Aware Self-Supervised Representation Learning for Visuo-Tactile Perception",
+      "arxiv_id": "2512.01908",
+      "read_at": "2026-10-19",
+      "note": "组会精读完成"
+    },
+    {
+      "key": "2026-08-26#1",
+      "date": "2026-08-26",
+      "pos": 1,
+      "title": "Beyond Binary: Sim-to-Real Dexterous Manipulation with Physics-Grounded Contact Representation",
+      "arxiv_id": "2605.28812",
+      "read_at": "2026-10-19",
+      "note": "组会精读完成"
+    },
+    {
+      "key": "2026-08-26#2",
+      "date": "2026-08-26",
+      "pos": 2,
+      "title": "Tactile Sim2Real without Tactile Simulation via Bottlenecked Latent Reconstruction",
+      "arxiv_id": "2608.15897",
+      "read_at": "2026-10-19",
+      "note": "组会精读完成"
+    },
+    {
+      "key": "2026-08-26#3",
+      "date": "2026-08-26",
+      "pos": 3,
+      "title": "Feel Robot Feels: Tactile Feedback Array Glove for Dexterous Manipulation",
+      "arxiv_id": "2603.28542",
+      "read_at": "2026-10-20",
+      "note": "组会精读完成"
+    },
+    {
+      "key": "2026-08-27#1",
+      "date": "2026-08-27",
+      "pos": 1,
+      "title": "On the Feasibility of Adapting the LiVec Tactile Sensing Principle to Non-Planar Surfaces: A Thin, Flexible Tactile Sensor",
+      "arxiv_id": "",
+      "read_at": "2026-10-20",
+      "note": "组会精读完成"
+    },
+    {
+      "key": "2026-08-27#2",
+      "date": "2026-08-27",
+      "pos": 2,
+      "title": "Triaxial tactile sensing for next-gen robotics and wearable devices",
+      "arxiv_id": "",
+      "read_at": "2026-10-20",
+      "note": "组会精读完成"
+    },
+    {
+      "key": "2026-08-27#3",
+      "date": "2026-08-27",
+      "pos": 3,
+      "title": "MISTac: A Vision-Based Tactile Sensor for Minimally Invasive Surgery",
+      "arxiv_id": "2608.14772",
+      "read_at": "2026-10-20",
+      "note": "组会精读完成"
+    },
+    {
+      "key": "2026-08-28#1",
+      "date": "2026-08-28",
+      "pos": 1,
+      "title": "Nanoscale imaging of ferromagnetic vortex dynamics with scanning NV magnetometry",
+      "arxiv_id": "2608.10310",
+      "read_at": "2026-10-20",
+      "note": "组会精读完成"
+    },
+    {
+      "key": "2026-08-28#2",
+      "date": "2026-08-28",
+      "pos": 2,
+      "title": "Shapeable planar Hall sensor with a stable sensitivity under concave and convex bending",
+      "arxiv_id": "1901.08867",
+      "read_at": "2026-10-20",
+      "note": "组会精读完成"
+    },
+    {
+      "key": "2026-08-28#3",
+      "date": "2026-08-28",
+      "pos": 3,
+      "title": "Tactile Robotics: An Outlook",
+      "arxiv_id": "2508.11261",
+      "read_at": "2026-10-20",
+      "note": "组会精读完成"
+    },
+    {
+      "key": "2026-08-31#1",
+      "date": "2026-08-31",
+      "pos": 1,
+      "title": "Development of a Two-Finger Haptic Robotic Hand with Novel Stiffness Detection and Impedance Control",
+      "arxiv_id": "",
+      "read_at": "2026-10-22",
+      "note": "组会精读完成"
+    },
+    {
+      "key": "2026-08-31#2",
+      "date": "2026-08-31",
+      "pos": 2,
+      "title": "A novel tactile palm for robotic object manipulation",
+      "arxiv_id": "2308.05386",
+      "read_at": "2026-10-23",
+      "note": "组会精读完成"
+    },
+    {
+      "key": "2026-08-31#3",
+      "date": "2026-08-31",
+      "pos": 3,
+      "title": "Cognitive Network Changes After Exposure to Haptic Vibrotactile Trigger Technology: Results From The ENHANCE Study",
+      "arxiv_id": "",
+      "read_at": "2026-10-23",
+      "note": "组会精读完成"
+    },
+    {
+      "key": "2026-09-01#1",
+      "date": "2026-09-01",
+      "pos": 1,
+      "title": "Single-pulse strain-induced precessional dynamics of magnetization in Co-doped iron garnet",
+      "arxiv_id": "2608.29245",
+      "read_at": "2026-10-23",
+      "note": "组会精读完成"
+    },
+    {
+      "key": "2026-09-03#1",
+      "date": "2026-09-03",
+      "pos": 1,
+      "title": "Localization of Embedded Sensors in Reinforced Concrete via Time-Series Magnetic Field Sensing and Maximum Likelihood Estimation",
+      "arxiv_id": "",
+      "read_at": "2026-10-23",
+      "note": "组会精读完成"
+    },
+    {
+      "key": "2026-09-03#2",
+      "date": "2026-09-03",
+      "pos": 2,
+      "title": "Reinforcement Learning Based Tactile Sensing for Active Point Cloud Acquisition, Recognition and Localization",
+      "arxiv_id": "",
+      "read_at": "2026-10-23",
+      "note": "组会精读完成"
+    },
+    {
+      "key": "2026-09-03#3",
+      "date": "2026-09-03",
+      "pos": 3,
+      "title": "Magnetic Localization Method for Vehicles Based on Transformer",
+      "arxiv_id": "",
+      "read_at": "2026-10-23",
+      "note": "组会精读完成"
+    },
+    {
+      "key": "2026-09-08#1",
+      "date": "2026-09-08",
+      "pos": 1,
+      "title": "A Super-Resolution and Multi-Axis Tactile Sensor with Soft Artificial Skin",
+      "arxiv_id": "",
+      "read_at": "2026-10-23",
+      "note": "组会精读完成"
+    },
+    {
+      "key": "2026-09-10#1",
+      "date": "2026-09-10",
+      "pos": 1,
+      "title": "Compact Visuotactile World Models for Lifting: Prediction, Reward Alignment, and Force Constraints",
+      "arxiv_id": "2609.09597",
+      "read_at": "2026-10-23",
+      "note": "组会精读完成"
+    },
+    {
+      "key": "2026-09-11#1",
+      "date": "2026-09-11",
+      "pos": 1,
+      "title": "Microfinger robot with inhaling channels for active sampling and analyzing gaseous and liquid substances toward source localization",
+      "arxiv_id": "",
+      "read_at": "2026-10-23",
+      "note": "组会精读完成"
+    },
+    {
+      "key": "2026-09-16#1",
+      "date": "2026-09-16",
+      "pos": 1,
+      "title": "GIFT: Glove-Inferred Force Transfer: Force-Aware Human-to-Robot Skill Transfer from a Wearable Sensing Glove to a Robot Hand Without Tactile Sensors",
+      "arxiv_id": "2609.14173",
+      "read_at": "2026-10-26",
+      "note": "用户确认GIFT已经读完"
+    },
+    {
+      "key": "2026-09-16#2",
+      "date": "2026-09-16",
+      "pos": 2,
+      "title": "An FBG tactile sensor array and self-supervised contrastive learning transformer for tumor depth estimation in robotic palpation",
+      "arxiv_id": "",
+      "read_at": "2026-10-27",
+      "note": "用户认可精读判断并继续下一篇"
+    },
+    {
+      "key": "2026-09-16#3",
+      "date": "2026-09-16",
+      "pos": 3,
+      "title": "Beyond Gestures: Estimating Full Hand Pose and Contact Forces from Wrist-Worn Pressure Sensor Array",
+      "arxiv_id": "2609.16518",
+      "read_at": "2026-11-12",
+      "note": "用户确认吸收经验并继续下一篇；评估方法补入E3/E4/E8/E23/E36"
+    },
+    {
+      "key": "2026-09-18#1",
+      "date": "2026-09-18",
+      "pos": 1,
+      "title": "DexTouch-WM: Learning Action-Conditioned Tactile World Models from Human Touch for Dexterous Robot Manipulation",
+      "arxiv_id": "2609.20649",
+      "read_at": "2026-11-12",
+      "note": "用户认可精读建议，已修正推荐及机读记录，行动改为related work"
+    }
+  ]
+}

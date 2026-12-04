@@ -1,0 +1,53 @@
+name: Weekly & Monthly Report
+
+on:
+  schedule:
+    - cron: "0 10 * * 5"   # Fri 10:00 UTC (18:00 Beijing) — weekly report
+    - cron: "0 2 1 * *"    # 1st of month 02:00 UTC (10:00 Beijing) — monthly report
+  workflow_dispatch:
+    inputs:
+      mode:
+        description: "生成范围：weekly / monthly / all"
+        required: false
+        default: "all"
+
+permissions:
+  contents: write
+
+jobs:
+  report:
+    runs-on: ubuntu-latest
+    steps:
+      - name: Checkout
+        uses: actions/checkout@v4
+        with:
+          token: ${{ secrets.GITHUB_TOKEN }}
+
+      - name: Setup Python
+        uses: actions/setup-python@v5
+        with:
+          python-version: "3.11"
+
+      - name: Install dependencies
+        run: pip install pyyaml
+
+      - name: Generate weekly report
+        if: github.event.schedule == '0 10 * * 5' || (github.event_name == 'workflow_dispatch' && github.event.inputs.mode != 'monthly')
+        run: python scripts/report.py --week
+
+      - name: Generate monthly report
+        if: github.event.schedule == '0 2 1 * *' || (github.event_name == 'workflow_dispatch' && github.event.inputs.mode != 'weekly')
+        run: python scripts/report.py --month
+
+      - name: Commit and push
+        run: |
+          git config user.name "github-actions[bot]"
+          git config user.email "github-actions[bot]@users.noreply.github.com"
+          git pull --rebase origin main || true
+          git add reports/ 2>/dev/null || true
+          if git diff --cached --quiet; then
+            echo "No changes to commit."
+          else
+            git commit -m "📊 Reports: $(date +%Y-%m-%d)"
+            git push origin main
+          fi
