@@ -1,0 +1,9 @@
+# ── 合并策略 ────────────────────────────────────────────────────────
+# data/*.jsonl 是追加式结构化日志：CI 每次运行追加当日记录，本地 backfill 也可能追加。
+# 双端各自追加时用 union 合并（两边新增行都保留），避免无意义的合并冲突。
+# 注意：union 不会去重，若双端追加了同一条记录会留下重复行，
+#       之后可用 scripts/backfill_jsonl.py 或 store 的 title_key 去重逻辑清理。
+data/*.jsonl merge=union
+
+# 刻意不配置 text/eol 规则：仓库在 Windows 本地与 Linux runner 双端写入，
+# 引入 eol 归一化会造成历史文件的大面积换行改动，破坏现有行为。

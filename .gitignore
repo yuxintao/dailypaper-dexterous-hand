@@ -16,3 +16,11 @@ Thumbs.db
 # IDE
 .vscode/
 .idea/
+
+# ── sync_repo.py 产物（自动同步脚本）──
+# 注意：.gitignore 的注释只能独占一行，行尾注释会被当成路径的一部分
+.sync_backup/
+.sync_log/
+
+# 本地备份副本（data/*.bak 等），不应入库
+*.bak

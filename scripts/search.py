@@ -101,10 +101,84 @@ def search_semantic_scholar(query: str, limit: int = 8) -> list:
         "fieldsOfStudy": "Computer Science,Engineering",
         "publicationTypes": "Review,JournalArticle,Conference",
         "openAccessPdf": "",
-        "fields": "title,authors,year,venue,publicationDate,externalIds,abstract,tldr,citationCount,isOpenAccess,openAccessPdf",
+        # paperId 供 enrich_reference_fields 二次抓取引用关系使用
+        "fields": "paperId,title,authors,year,venue,publicationDate,externalIds,abstract,tldr,citationCount,isOpenAccess,openAccessPdf",
     }
     data = _api_call(url, params)
     return data.get("data", [])
+
+
+# ============================================================
+# Reference enrichment (second pass, top candidates only)
+# ============================================================
+# 说明：搜索阶段的 fields 不直接带 references/citations —— 每条记录会返回最多 1000 条引用边，
+# payload 成百倍膨胀，会显著加剧 429。改为收窄候选后按篇二次抓取，并在客户端截断。
+PAPER_DETAIL_FIELDS = (
+    "title,externalIds,influentialCitationCount,fieldsOfStudy,"
+    "references.title,references.year,references.externalIds,"
+    "citations.title,citations.year,citations.externalIds"
+)
+
+
+def _paper_id_of(paper: dict) -> str:
+    """从 paper 中解析可用的 Semantic Scholar paper id（含 arXiv/DOI 前缀形式）。"""
+    pid = paper.get("paperId")
+    if pid:
+        return str(pid)
+    ext = paper.get("externalIds") or {}
+    arxiv = ext.get("ArXiv")
+    if arxiv:
+        return f"ARXIV:{arxiv}"
+    doi = ext.get("DOI")
+    if doi:
+        return f"DOI:{doi}"
+    return ""
+
+
+def enrich_reference_fields(paper: dict, max_items: int = 100, verbose: bool = True) -> dict | None:
+    """按 paperId 抓取引用关系等字段，写回 paper["_ref_enrich"]。
+
+    失败降级：任何异常/空响应都返回 None 且不抛出，保证主流程不中断。
+    """
+    pid = _paper_id_of(paper)
+    if not pid:
+        paper["_ref_enrich"] = None
+        return None
+
+    url = f"{SEMANTIC_SCHOLAR_BASE}/paper/{pid}"
+    data = _api_call(url, {"fields": PAPER_DETAIL_FIELDS})
+    if not isinstance(data, dict) or not data.get("title"):
+        if verbose:
+            print(f"     [WARN] 引用字段抓取失败或无结果：{pid}")
+        paper["_ref_enrich"] = None
+        return None
+
+    def _slim(items):
+        out = []
+        for it in (items or [])[:max_items]:
+            if not isinstance(it, dict):
+                continue
+            ext = it.get("externalIds") or {}
+            out.append({
+                "title": it.get("title", ""),
+                "year": it.get("year"),
+                "arxiv": ext.get("ArXiv", ""),
+            })
+        return out
+
+    result = {
+        "paper_id": pid,
+        "influential_citation_count": data.get("influentialCitationCount"),
+        "fields_of_study": data.get("fieldsOfStudy") or [],
+        "references": _slim(data.get("references")),
+        "citations": _slim(data.get("citations")),
+        "truncated": max_items,
+    }
+    paper["_ref_enrich"] = result
+    if verbose:
+        print(f"     引用字段：refs={len(result['references'])} cits={len(result['citations'])} "
+              f"influential={result['influential_citation_count']}")
+    return result
 
 
 # ============================================================
@@ -113,6 +187,30 @@ def search_semantic_scholar(query: str, limit: int = 8) -> list:
 def _normalize_title(title: str) -> str:
     """Normalize title for dedup key."""
     return re.sub(r'[^a-z0-9]', '', title.lower())[:80]
+
+
+def _arxiv_get(params: dict, retries: int = MAX_RETRIES):
+    """arXiv 请求（含 429 退避重试）。失败返回 None，不抛异常。"""
+    for attempt in range(retries + 1):
+        try:
+            resp = requests.get(ARXIV_BASE, params=params, timeout=30,
+                                headers={"User-Agent": "dailypaper-dexterous-hand/1.0"})
+            if resp.status_code == 429:
+                wait = RETRY_DELAY * (attempt + 1)
+                print(f"  [429] arXiv rate limited. Waiting {wait:.0f}s "
+                      f"(attempt {attempt+1}/{retries+1})...")
+                time.sleep(wait)
+                continue
+            resp.raise_for_status()
+            return resp
+        except requests.exceptions.RequestException as e:
+            if attempt < retries:
+                print(f"  [WARN] arXiv request failed: {e}. Retrying...")
+                time.sleep(RETRY_DELAY)
+            else:
+                print(f"  [WARN] arXiv giving up after {retries+1} attempts: {e}")
+                return None
+    return None
 
 
 def search_arxiv(query: str, max_results: int = 10) -> list:
@@ -129,11 +227,10 @@ def search_arxiv(query: str, max_results: int = 10) -> list:
     }
 
     papers = []
+    resp = _arxiv_get(params)
+    if resp is None:
+        return []
     try:
-        resp = requests.get(ARXIV_BASE, params=params, timeout=30,
-                           headers={"User-Agent": "dailypaper-dexterous-hand/1.0"})
-        resp.raise_for_status()
-
         # Parse Atom XML
         root = ET.fromstring(resp.text)
         ns = {

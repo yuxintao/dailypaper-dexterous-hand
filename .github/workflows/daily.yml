@@ -6,6 +6,12 @@ on:
     - cron: "0 12 * * 1-5"   # Mon-Fri at 12:00 UTC (backup: 20:00 Beijing)
   workflow_dispatch:          # Allow manual trigger
 
+# 防止 00:00 与 12:00 两次触发（或手动触发）并发运行、互相覆盖 push。
+# 不取消进行中的运行：让先开始的完整跑完，避免留下半成品。
+concurrency:
+  group: daily-rec-${{ github.ref }}
+  cancel-in-progress: false
+
 permissions:
   contents: write
   issues: write
@@ -14,6 +20,12 @@ jobs:
   recommend:
     runs-on: ubuntu-latest
     steps:
+      - name: Set UTC report date
+        id: report_date
+        run: |
+          REPORT_DATE=$(date -u +%F)
+          printf 'date=%s\n' "$REPORT_DATE" >> "$GITHUB_OUTPUT"
+
       - name: Checkout
         uses: actions/checkout@v4
         with:
@@ -25,43 +37,49 @@ jobs:
           python-version: "3.11"
 
       - name: Install dependencies
-        run: pip install requests pyyaml openai
+        run: pip install requests pyyaml openai anthropic
 
       - name: Run daily recommendation
+        id: recommendation
         env:
+          REPORT_DATE: ${{ steps.report_date.outputs.date }}
           DEEPSEEK_API_KEY: ${{ secrets.DEEPSEEK_API_KEY }}
+          ANTHROPIC_API_KEY: ${{ secrets.ANTHROPIC_API_KEY }}
           SEMANTIC_SCHOLAR_API_KEY: ${{ secrets.SEMANTIC_SCHOLAR_API_KEY }}
-        run: python scripts/daily_rec.py
+          # 专利源（可选，未配置时 patent_search 静默跳过）
+          PATENTSVIEW_API_KEY: ${{ secrets.PATENTSVIEW_API_KEY }}
+          EPO_OPS_KEY: ${{ secrets.EPO_OPS_KEY }}
+          EPO_OPS_SECRET: ${{ secrets.EPO_OPS_SECRET }}
+        run: python scripts/daily_rec.py --report-date "$REPORT_DATE"
 
       - name: Create GitHub Issue
+        shell: bash
         env:
           GH_TOKEN: ${{ secrets.GITHUB_TOKEN }}
+          REPORT_DATE: ${{ steps.report_date.outputs.date }}
+          REPORT_PATH: ${{ steps.recommendation.outputs.report_path }}
         run: |
-          TODAY=$(date +%Y-%m-%d)
-          Y=$(date +%Y)
-          M=$(date +%m)
-          D=$(date +%d)
-          FILE="papers/${Y}/${M}/${M}${D}.md"
-          if [ -f "$FILE" ]; then
-            TITLE=$(head -1 "$FILE" | sed 's/^# //')
-            # Check by date label to avoid Chinese character matching issues
-            DATE_LABEL="${Y}${M}${D}"
-            EXISTING=$(gh issue list --search "每日推荐 in:title ${TODAY}" --json number -q '.[0].number' 2>/dev/null)
-            if [ -z "$EXISTING" ]; then
-              # Also try simpler search with just the date
-              EXISTING=$(gh issue list --search "${TODAY} in:title" --json number -q '.[0].number' 2>/dev/null)
-            fi
-            if [ -z "$EXISTING" ]; then
-              gh issue create \
-                --title "[每日推荐] ${TITLE}" \
-                --body "$(cat "$FILE")"
-              echo "Issue created successfully."
-            else
-              echo "Issue already exists (#${EXISTING}). Skipping."
-            fi
-          else
-            echo "No paper file found at $FILE. Skipping issue creation."
+          if [ -z "$REPORT_PATH" ]; then
+            echo "No new report for $REPORT_DATE. Skipping issue creation."
+            exit 0
           fi
+          if [ ! -f "$REPORT_PATH" ]; then
+            echo "Reported Markdown file does not exist: $REPORT_PATH" >&2
+            exit 1
+          fi
+
+          DATE_LABEL="${REPORT_DATE:0:4}年${REPORT_DATE:5:2}月${REPORT_DATE:8:2}日"
+          TITLE="[每日推荐] 每日论文推荐 — ${DATE_LABEL}"
+          # Match the date in existing daily Issue titles, including closed Issues.
+          EXISTING=$(gh api "repos/{owner}/{repo}/issues?state=all&per_page=100&since=${REPORT_DATE}T00:00:00Z" \
+            --paginate --jq ".[] | select(.pull_request == null and .title == \"$TITLE\") | .number")
+          if [ -n "$EXISTING" ]; then
+            echo "Daily report Issue already exists for $REPORT_DATE. Skipping."
+            exit 0
+          fi
+
+          gh issue create --title "$TITLE" --body-file "$REPORT_PATH"
+          echo "Created Issue for $REPORT_DATE from $REPORT_PATH."
 
       - name: Upload PDFs as artifact
         uses: actions/upload-artifact@v4
@@ -71,13 +89,22 @@ jobs:
           retention-days: 90
 
       - name: Commit and push
+        env:
+          REPORT_DATE: ${{ steps.report_date.outputs.date }}
         run: |
           git config user.name "github-actions[bot]"
           git config user.email "github-actions[bot]@users.noreply.github.com"
-          git add papers/ 2>/dev/null || true
+          git add papers/ data/ 2>/dev/null || true
           if git diff --cached --quiet; then
             echo "No changes to commit."
           else
-            git commit -m "🤖 Daily rec: $(date +%Y-%m-%d)"
-            git push origin main
+            git commit -m "🤖 Daily rec: ${REPORT_DATE}"
+            # 本地可能已先行推送（scripts/sync_repo.py push），此时直接 push 会被拒绝。
+            # CI 工作区没有本地改动，rebase 是安全的；若 rebase 出现冲突则如实失败，
+            # 交由人工处理，不做任何自动冲突解决。
+            if ! git push origin main; then
+              echo "Push rejected (remote moved). Rebasing onto origin/main and retrying once."
+              git pull --rebase origin main
+              git push origin main
+            fi
           fi

@@ -72,14 +72,26 @@ def find_paper_titles(markdown_text: str) -> list:
     return titles
 
 
-def download_pdf(arxiv_id: str) -> str:
-    """Download a single PDF from arXiv. Returns local path or empty string."""
+def download_pdf(arxiv_id: str, output_dir: str = "") -> str:
+    """Download a single PDF from arXiv. Returns local path or empty string.
+
+    output_dir 为空时使用 ARCHIVE_DIR 根目录（旧行为）；
+    传入年月目录时保存到对应子目录，与 daily_rec.py 的 archive/pdfs/YYYY/MM 一致。
+    """
     url = f"https://arxiv.org/pdf/{arxiv_id}"
-    filepath = os.path.join(ARCHIVE_DIR, f"{arxiv_id}.pdf")
+    outdir = output_dir or ARCHIVE_DIR
+    os.makedirs(outdir, exist_ok=True)
+    filepath = os.path.join(outdir, f"{arxiv_id}.pdf")
 
     if os.path.exists(filepath) and os.path.getsize(filepath) > 1000:
         print(f"  ✓ already cached: {arxiv_id}.pdf")
         return filepath
+
+    # 兼容旧产物：根目录已有同名 PDF 时直接复用，不移动，避免破坏既有引用
+    legacy = os.path.join(ARCHIVE_DIR, f"{arxiv_id}.pdf")
+    if os.path.exists(legacy) and os.path.getsize(legacy) > 1000 and legacy != filepath:
+        print(f"  ✓ already cached (legacy root path): {arxiv_id}.pdf")
+        return legacy
 
     try:
         print(f"  ↓ downloading: {arxiv_id}.pdf ...")
@@ -107,6 +119,7 @@ def main():
     # Collect all arXiv IDs from all paper notes
     all_ids = set()
     id_by_title = {}  # title -> arxiv_id mapping
+    id_ym = {}        # arxiv_id -> (year, month)，用于按笔记日期归档
     if not os.path.exists(PAPERS_DIR):
         print("No papers directory found.")
         return
@@ -117,10 +130,12 @@ def main():
                 fpath = os.path.join(root, fname)
                 with open(fpath, "r", encoding="utf-8") as f:
                     content = f.read()
+                ym = (os.path.basename(os.path.dirname(root)), os.path.basename(root))
                 ids = find_arxiv_ids(content)
                 if ids:
                     for aid in ids:
                         all_ids.add(aid)
+                        id_ym.setdefault(aid, ym)
                 else:
                     # Fallback: search arXiv by title for legacy papers
                     titles = find_paper_titles(content)
@@ -131,6 +146,7 @@ def main():
                             if aid:
                                 id_by_title[title] = aid
                                 all_ids.add(aid)
+                                id_ym.setdefault(aid, ym)
                                 print(f"     → {aid}")
                             else:
                                 print(f"     → not found")
@@ -146,8 +162,10 @@ def main():
 
     downloaded = 0
     for aid in sorted(all_ids):
-        # Save to year/month subdirectory matching the paper's date
-        if download_pdf(aid):
+        # 按论文所属笔记的年月归档（与 daily_rec.py 的 archive/pdfs/YYYY/MM 一致）
+        ym = id_ym.get(aid)
+        outdir = os.path.join(ARCHIVE_DIR, ym[0], ym[1]) if ym else ARCHIVE_DIR
+        if download_pdf(aid, outdir):
             downloaded += 1
 
     print(f"\nDone. {downloaded}/{len(all_ids)} PDFs synced.")

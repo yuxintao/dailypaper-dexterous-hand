@@ -12,7 +12,7 @@ import os
 import json
 import re
 import sys
-from datetime import datetime
+from datetime import date
 
 # ============================================================
 # Configuration - 支持 DeepSeek 和 Anthropic 双 provider
@@ -263,7 +263,7 @@ def _call_anthropic(prompt: str) -> str:
 # ============================================================
 # Main decompose function
 # ============================================================
-def decompose_paper(paper: dict, use_api: bool = True) -> tuple:
+def decompose_paper(paper: dict, use_api: bool = True, *, report_date: date | None = None) -> tuple:
     """
     Decompose a paper into a structured markdown note.
     优先使用 DeepSeek API（更便宜，中文更好），fallback 到 Anthropic。
@@ -271,7 +271,7 @@ def decompose_paper(paper: dict, use_api: bool = True) -> tuple:
     Returns: (markdown_text, scores_dict)
         scores_dict: {'innovation': int, 'experiment_generation': int, ...} or {}
     """
-    date_str = datetime.now().strftime("%Y-%m-%d")
+    date_str = (report_date or date.today()).isoformat()
 
     # Prepare paper info
     title = paper.get("title", "Unknown Title")

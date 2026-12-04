@@ -14,13 +14,15 @@ import sys
 import os
 import re
 import math
-from datetime import datetime, timedelta
+import time
+from datetime import date, datetime, timedelta, timezone
 from collections import Counter
+from pathlib import Path
 
 # Add scripts dir to path
 sys.path.insert(0, os.path.dirname(__file__))
 
-from search import run_search
+from search import run_search, enrich_reference_fields
 from decompose import decompose_paper
 
 # ============================================================
@@ -43,61 +45,25 @@ LLM_DEFAULT = 2  # default score when LLM parsing fails
 
 # ============================================================
 # Keyword filter — papers MUST match at least 1 cluster
-# Each regex maps to one of the 8 keyword clusters in criteria.yml
+# 簇定义已抽到 clusters.py：backfill / trend 复用同一套定义，
+# 且避免它们 import daily_rec 时连带拉起 search / decompose 依赖。
 # ============================================================
-RELEVANCE_KEYWORDS = [
-    # Cluster 1: magnetic tactile / hall effect
-    r"magnetic.{0,5}tactile|tactile.{0,5}magnetic|hall.{0,5}effect|hall.{0,5}sensor|magnetic.{0,5}field.{0,5}sens|magnetic.{0,5}localization|magnetic.{0,5}flux",
-    # Cluster 2: robot hand / dexterous manipulation
-    r"dexterous.{0,5}hand|robot.{0,5}hand|robot.{0,5}finger|prosthetic.{0,5}hand|gripper|manipulator|grasp",
-    # Cluster 3: sensor array / tactile skin / e-skin
-    r"sensor.{0,5}array|tactile.{0,5}skin|e.{0,2}skin|tactile.{0,5}sens|touch.{0,5}sens|soft.{0,5}sensor|flexible.{0,5}sensor",
-    # Cluster 4: tactile deep learning
-    r"tactile.{0,5}(deep|learn|neural|CNN|MLP|transformer|GNN)|force.{0,5}estimation.{0,5}(neural|learn|deep)|(neural|deep|learn).{0,5}tactile",
-    # Cluster 5: magnetic modeling / dipole / simulation
-    r"dipole.{0,5}model|magnetic.{0,5}(forward|inverse|inversion|simulation|FEM|finite.{0,5}element)|COMSOL",
-    # Cluster 6: hand control / grasp / tactile servo
-    r"impedance.{0,5}control|force.{0,5}control|grasp.{0,5}plan|slip.{0,5}detect|tactile.{0,5}servo|force.{0,5}feedback",
-    # Cluster 7: calibration / noise / domain adaptation for sensors
-    r"sensor.{0,5}(calibrat|noise|drift|domain.{0,5}adapt|transfer)|self.{0,5}supervised.{0,5}(tactile|touch|sensor)",
-    # Cluster 8: novel tactile paradigms
-    r"elastic.{0,5}wave.{0,5}tactile|ultrasonic.{0,5}tactile|triboelectric|piezoelectric.{0,5}touch|capacitive.{0,5}tactile|fiber.{0,5}optic.{0,5}tactile",
-]
+from clusters import (
+    RELEVANCE_KEYWORDS,
+    CLUSTER_IDS,
+    is_relevant,
+    cluster_ids_of,
+    count_cluster_hits,
+)
+
+# 引用字段二次抓取的请求间隔（秒）
+ENRICH_DELAY = 3.0
 
 
-def is_relevant(paper: dict) -> bool:
-    """Check if a paper is remotely relevant to tactile sensing / dexterous hands."""
-    title = paper.get("title", "")
-    abstract = paper.get("abstract", "")
-    if isinstance(abstract, dict):
-        abstract = abstract.get("text", "")
-    text = (title + " " + str(abstract)).lower()
-
-    for pattern in RELEVANCE_KEYWORDS:
-        if re.search(pattern, text, re.IGNORECASE):
-            return True
-    return False
-
-
-def count_cluster_hits(paper: dict) -> int:
-    """Count how many keyword clusters a paper hits. Used for relevance scoring."""
-    title = paper.get("title", "")
-    abstract = paper.get("abstract", "")
-    if isinstance(abstract, dict):
-        abstract = abstract.get("text", "")
-    text = (title + " " + str(abstract)).lower()
-
-    hits = 0
-    for pattern in RELEVANCE_KEYWORDS:
-        if re.search(pattern, text, re.IGNORECASE):
-            hits += 1
-    return hits
-
-
-def is_weekday(d: datetime = None) -> bool:
+def is_weekday(d: date | None = None) -> bool:
     """Check if today is a weekday (Mon-Fri)."""
     if d is None:
-        d = datetime.now()
+        d = datetime.now(timezone.utc).date()
     return d.weekday() < 5
 
 
@@ -222,6 +188,7 @@ def compute_automatable_score(paper: dict) -> float:
     paper["_s_timeliness"] = s_tl
     paper["_s_relevance"] = s_rel
     paper["_cluster_hits"] = count_cluster_hits(paper)
+    paper["_cluster_ids"] = cluster_ids_of(paper)
 
     if paper.get("is_patent"):
         print(f"  [Score-auto] {paper.get('title','')[:50]}... | TL={s_tl} REL={s_rel} PATENT | total={score:.0f}")
@@ -361,9 +328,17 @@ def get_recent_recommended_titles(days: int = 5) -> list:
 # ============================================================
 # Main pipeline
 # ============================================================
-def run_daily():
-    """Execute the daily recommendation pipeline with full 8-dimension scoring."""
-    today = datetime.now()
+def run_daily(
+    enrich: bool = True, persist: bool = True, *, report_date: date | None = None
+) -> Path | None:
+    """Execute the daily recommendation pipeline with full 8-dimension scoring.
+
+    enrich  : 是否对候选做引用字段二次抓取（失败只降级，不中断）
+    persist : 是否落盘 data/papers.jsonl
+    返回本次写入的 Markdown 绝对路径，跳过生成时返回 None。
+    """
+    started_at = datetime.now(timezone.utc)
+    today = report_date if report_date is not None else started_at.date()
 
     if not is_weekday(today):
         print(f"Today ({today.strftime('%A')}) is not a weekday. Skipping.")
@@ -380,8 +355,28 @@ def run_daily():
         print("ERROR: No papers found. Check API connectivity.")
         return
 
+    # ---- Phase 1.2: Patent source (optional) ----
+    # 配额规则：最近 3 个推荐日若没有专利，则本轮补充专利候选。
+    # 未配置凭据时 search_patents() 静默返回 []，主流程不受影响。
+    try:
+        from patent_search import search_patents, should_force_patent
+        from store import load_papers
+        if should_force_patent(load_papers()):
+            patents = search_patents()
+            if patents:
+                all_papers.extend(patents)
+                print(f"  专利配额触发：补充 {len(patents)} 条专利候选")
+            else:
+                print("  专利配额触发，但专利源未返回数据（多半未配置凭据）")
+        else:
+            print("  最近 3 个推荐日已有专利，本轮不强制补充")
+    except Exception as e:  # noqa: BLE001 — 专利源故障不得中断每日推荐
+        print(f"  [WARN] 专利源不可用，已跳过：{e}")
+
     # ---- Phase 1.5: Relevance filter ----
-    relevant = [p for p in all_papers if is_relevant(p)]
+    # 专利条目豁免关键词过滤：专利标题/摘要的措辞与论文差异大，容易被误杀，
+    # 其相关性已由 patent_search 的查询词保证。
+    relevant = [p for p in all_papers if is_relevant(p) or p.get("is_patent")]
     print(f"\n>>> Phase 1.5: Relevance filter: {len(relevant)}/{len(all_papers)} papers pass keyword check")
     for p in all_papers:
         if p not in relevant:
@@ -427,12 +422,26 @@ def run_daily():
     print(f"\n>>> Phase 4: LLM decomposition + scoring for {len(candidates)} candidates...")
     for i, paper in enumerate(candidates):
         print(f"  [{i+1}/{len(candidates)}] Decomposing: {paper.get('title', 'N/A')[:60]}...")
-        note, scores = decompose_paper(paper, use_api=True)
+        note, scores = decompose_paper(paper, use_api=True, report_date=today)
         paper["_decompose_note"] = note
         paper["_llm_scores"] = scores
         # Store individual LLM scores for diagnostics
         for crit in LLM_CRITERIA:
             paper[f"_llm_{crit}"] = scores.get(crit, LLM_DEFAULT) if scores else LLM_DEFAULT
+
+    # ---- Phase 4.5: Reference enrichment (top candidates only) ----
+    if enrich:
+        print(f"\n>>> Phase 4.5: Reference enrichment for {len(candidates)} candidates...")
+        for i, paper in enumerate(candidates):
+            try:
+                enrich_reference_fields(paper)
+            except Exception as e:  # noqa: BLE001 — 引用抓取失败不得中断主流程
+                print(f"  [WARN] 引用抓取异常，已跳过：{e}")
+                paper["_ref_enrich"] = None
+            if i < len(candidates) - 1:
+                time.sleep(ENRICH_DELAY)
+    else:
+        print("\n>>> Phase 4.5: Reference enrichment skipped (--skip-enrich)")
 
     # ---- Phase 5: Diversity penalty + weighted total ----
     print(f"\n>>> Phase 5: Diversity penalty + weighted ranking...")
@@ -487,7 +496,7 @@ def run_daily():
 
     # Guard against overwriting a previous run from the same day
     if os.path.exists(output_path) and os.path.getsize(output_path) > 100:
-        backup_path = output_path.replace(".md", f"_backup_{today.strftime('%H%M')}.md")
+        backup_path = output_path.replace(".md", f"_backup_{started_at.strftime('%H%M')}.md")
         os.rename(output_path, backup_path)
         print(f"  [INFO] Existing {today.strftime('%m%d')}.md backed up to {os.path.basename(backup_path)}")
 
@@ -495,7 +504,7 @@ def run_daily():
 
     with open(output_path, "w", encoding="utf-8") as f:
         f.write(f"# 每日论文推荐 — {today.strftime('%Y年%m月%d日')}\n\n")
-        f.write(f"> 搜索时间：{today.strftime('%H:%M UTC')}\n")
+        f.write(f"> 搜索时间：{started_at.strftime('%H:%M UTC')}\n")
         f.write(f"> 候选论文：{total_candidates} 篇（已过滤无关结果）→ 评分精选 {len(selected)} 篇\n\n")
 
         # Add scoring summary
@@ -524,11 +533,54 @@ def run_daily():
                 f.write(f"# {paper.get('title', 'Unknown')}\n\n[LLM decomposition failed]\n\n")
             f.write("\n\n---\n\n")
 
+    # ---- Phase 9: Persist structured records ----
+    if persist:
+        print("\n>>> Phase 9: Persisting structured records...")
+        try:
+            from store import append_dedup, make_record, ROOT
+            date_str = today.strftime("%Y-%m-%d")
+            note_rel = os.path.relpath(output_path, ROOT).replace("\\", "/")
+            records = []
+            for p in candidates:
+                sel = p in selected
+                rank = (selected.index(p) + 1) if sel else None
+                rec = make_record(date_str, p, selected=sel, rank=rank, source="daily_rec")
+                rec["note_file"] = note_rel
+                rec["candidate_pool_size"] = len(candidates)
+                records.append(rec)
+            written, skipped = append_dedup(records)
+            print(f"  data/papers.jsonl：写入 {written} 条，跳过重复 {skipped} 条")
+        except Exception as e:  # noqa: BLE001 — 落盘失败不影响当日推荐产出
+            print(f"  [WARN] 结构化落盘失败（不影响主流程）：{e}")
+    else:
+        print("\n>>> Phase 9: Persistence skipped (--no-persist)")
+
     print(f"\n>>> Done! Output: {output_path}")
     for i, p in enumerate(selected):
         s = p.get("_weighted_total", 0)
         print(f"  {i+1}. [{s:.0f}] {p.get('title', 'N/A')[:100]}")
+    return Path(output_path).resolve()
 
 
 if __name__ == "__main__":
-    run_daily()
+    import argparse
+
+    ap = argparse.ArgumentParser(
+        description="每日论文推荐主流程（无参数时执行完整流程）")
+    ap.add_argument("--report-date", type=date.fromisoformat,
+                    help="指定 UTC 报告日期（YYYY-MM-DD，默认使用启动时的 UTC 日期）")
+    ap.add_argument("--skip-enrich", action="store_true",
+                    help="跳过 Phase 4.5 引用字段二次抓取（离线/限流时使用）")
+    ap.add_argument("--no-persist", action="store_true",
+                    help="跳过 Phase 9 结构化落盘 data/papers.jsonl")
+    args = ap.parse_args()
+    report_path = run_daily(
+        enrich=not args.skip_enrich, persist=not args.no_persist, report_date=args.report_date
+    )
+    if github_output := os.environ.get("GITHUB_OUTPUT"):
+        relative_path = ""
+        if report_path is not None:
+            repo_root = Path(__file__).resolve().parents[1]
+            relative_path = report_path.relative_to(repo_root).as_posix()
+        with open(github_output, "a", encoding="utf-8") as f:
+            f.write(f"report_path={relative_path}\n")
